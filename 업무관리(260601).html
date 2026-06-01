@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>팀 업무 보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F4F0;
+  --surface:#FFFFFF;
+  --surface2:#EFEFEB;
+  --border:#E0DED8;
+  --border2:#CCCAC3;
+  --text:#1A1915;
+  --text2:#6B6960;
+  --text3:#9E9C94;
+  --accent:#2D6A4F;
+  --accent-bg:#E8F5EE;
+  --accent-text:#1B4332;
+  --warn:#B45309;
+  --warn-bg:#FEF3C7;
+  --warn-text:#78350F;
+  --danger:#991B1B;
+  --danger-bg:#FEE2E2;
+  --danger-text:#7F1D1D;
+  --blue:#1D4ED8;
+  --blue-bg:#DBEAFE;
+  --blue-text:#1E3A8A;
+  --purple-bg:#EDE9FE;
+  --purple-text:#4C1D95;
+  --radius:8px;
+  --radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.06);
+}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:50}
+.logo{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--text);letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+.header-right{display:flex;align-items:center;gap:8px}
+.date-badge{font-size:12px;color:var(--text2);background:var(--surface2);padding:4px 10px;border-radius:999px;border:1px solid var(--border)}
+
+/* ── MAIN ── */
+main{padding:24px;max-width:1400px;margin:0 auto}
+
+/* ── SUMMARY ── */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.prog{height:3px;background:var(--surface2);border-radius:999px;margin-top:10px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.section-title{font-size:15px;font-weight:600;color:var(--text)}
+select.filter{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;outline:none}
+select.filter:hover{border-color:var(--border2)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;font-weight:500;transition:all .15s;box-shadow:var(--shadow)}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn-primary{background:var(--text);color:var(--surface);border-color:var(--text)}
+.btn-primary:hover{opacity:.85}
+.btn-danger{color:var(--danger);border-color:#FECACA}
+.btn-danger:hover{background:var(--danger-bg)}
+
+/* ── MEMBERS ── */
+.members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:24px}
+.member-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.member-card:hover{border-color:var(--border2);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.member-card.active-filter{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-bg)}
+.member-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:36px;height:36px;border-radius:50%;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.member-info .name{font-size:13px;font-weight:600;color:var(--text)}
+.member-info .tasks-count{font-size:11px;color:var(--text3)}
+.member-stats{display:flex;gap:8px}
+.ms{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:500}
+.ms-prog{background:var(--blue-bg);color:var(--blue-text)}
+.ms-done{background:var(--accent-bg);color:var(--accent-text)}
+.ms-over{background:var(--danger-bg);color:var(--danger-text)}
+
+/* ── BOARD ── */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+@media(max-width:1000px){.board{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.board{grid-template-columns:1fr}}
+.col{background:var(--surface2);border-radius:var(--radius-lg);padding:12px;min-height:160px}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.col-title-wrap{display:flex;align-items:center;gap:7px}
+.col-dot{width:8px;height:8px;border-radius:50%}
+.col-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text2)}
+.col-badge{font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:1px 8px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ── TASK CARD ── */
+.task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.task-card:hover{border-color:var(--border2);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.task-card.overdue-card{border-left:3px solid #EF4444}
+.task-card.done-card{opacity:.65}
+.task-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.45}
+.task-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;letter-spacing:.04em}
+.badge-high{background:var(--danger-bg);color:var(--danger-text)}
+.badge-mid{background:var(--warn-bg);color:var(--warn-text)}
+.badge-low{background:var(--accent-bg);color:var(--accent-text)}
+.badge-done{background:var(--accent-bg);color:var(--accent-text)}
+.task-assignee{display:flex;align-items:center;gap:5px}
+.mini-avatar{width:20px;height:20px;border-radius:50%;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.assignee-name{font-size:11px;color:var(--text2)}
+.task-due{font-size:11px;color:var(--text3);margin-top:5px;display:flex;align-items:center;gap:4px}
+.task-due.overdue{color:#DC2626;font-weight:500}
+.task-memo{font-size:11px;color:var(--text3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.add-col-btn{width:100%;padding:8px;border:1.5px dashed var(--border);border-radius:var(--radius);background:transparent;color:var(--text3);font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:4px}
+.add-col-btn:hover{border-color:var(--border2);color:var(--text2);background:var(--surface)}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;backdrop-filter:blur(4px)}
+.modal{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-lg);width:480px;max-width:100%;max-height:90vh;overflow-y:auto;animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0}
+.modal-header h3{font-size:16px;font-weight:600;color:var(--text)}
+.close-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:16px;line-height:1}
+.close-btn:hover{background:var(--surface2)}
+.modal-body{padding:20px 24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.field textarea{resize:vertical;min-height:72px;line-height:1.5}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;align-items:center;justify-content:space-between;padding:0 24px 20px}
+.modal-footer-right{display:flex;gap:8px}
+
+/* ── MEMBER MODAL ── */
+.member-list-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;background:var(--surface2)}
+.member-list-item span{font-size:13px;color:var(--text)}
+.add-member-row{display:flex;gap:8px;margin-top:8px}
+.add-member-row input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;background:var(--surface);color:var(--text)}
+.add-member-row input:focus{border-color:var(--accent)}
+
+/* ── EMPTY ── */
+.empty-col{text-align:center;padding:24px 0;color:var(--text3);font-size:12px}
+
+/* ── DUE CHANGE COUNTER ── */
+.due-change-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;margin-left:4px}
+.due-change-0{background:var(--surface2);color:var(--text3)}
+.due-change-1{background:#FEF3C7;color:#92400E}
+.due-change-2{background:#FEE2E2;color:#991B1B}
+.due-change-3{background:#7F1D1D;color:#FEE2E2}
+.due-change-info{font-size:11px;color:var(--text3);margin-top:6px;padding:6px 10px;background:var(--surface2);border-radius:var(--radius);display:flex;align-items:center;gap:6px}
+.due-history-list{margin-top:4px;max-height:120px;overflow-y:auto}
+.due-history-item{font-size:11px;color:var(--text2);padding:3px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.due-history-item:last-child{border-bottom:none}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 20px;border-radius:999px;font-size:13px;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TEAM<span>.</span>BOARD</div>
+  <div class="header-right">
+    <span class="date-badge" id="today-date"></span>
+    <button class="btn" onclick="openMemberModal()">👥 멤버 관리</button>
+    <button class="btn btn-primary" onclick="openAddModal()">+ 새 업무</button>
+  </div>
+</header>
+
+<main>
+  <div class="summary" id="summary"></div>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="section-title">팀 멤버</span>
+      <select class="filter" id="filter-priority" onchange="renderBoard()">
+        <option value="">전체 우선순위</option>
+        <option value="높음">높음</option>
+        <option value="중간">중간</option>
+        <option value="낮음">낮음</option>
+      </select>
+    </div>
+    <button class="btn" onclick="resetFilter()" id="reset-btn" style="display:none">✕ 필터 해제</button>
+  </div>
+
+  <div class="members-grid" id="members-grid"></div>
+
+  <div class="toolbar" style="margin-top:8px">
+    <span class="section-title">업무 보드</span>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+
+<!-- Task Modal -->
+<div class="overlay" id="overlay" style="display:none" onclick="handleOverlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-title">새 업무 추가</h3>
+      <button class="close-btn" onclick="closeOverlay()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>업무명 *</label><input id="f-title" placeholder="업무 내용을 입력하세요"/></div>
+      <div class="field-row">
+        <div class="field"><label>담당자</label>
+          <select id="f-member"><option value="">미배정</option></select>
+        </div>
+        <div class="field"><label>우선순위</label>
+          <select id="f-priority"><option value="높음">🔴 높음</option><option value="중간" selected>🟡 중간</option><option value="낮음">🟢 낮음</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>마감일</label><input type="date" id="f-due"/></div>
+        <div class="field"><label>상태</label>
+          <select id="f-status">
+            <option value="대기">⚪ 대기</option>
+            <option value="진행중">🔵 진행중</option>
+            <option value="검토">🟣 검토</option>
+            <option value="완료">🟢 완료</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>메모</label><textarea id="f-memo" placeholder="상세 내용 (선택사항)"></textarea></div>
+      <div id="due-change-section" style="display:none">
+        <div class="due-change-info">
+          <span>📅</span>
+          <span>일정 변경 횟수: <strong id="due-change-count">0</strong>회</span>
+        </div>
+        <div id="due-history-list" class="due-history-list"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="delete-btn" onclick="deleteTask()" style="display:none">🗑 삭제</button>
+      <div class="modal-footer-right">
+        <button class="btn" onclick="closeOverlay()">취소</button>
+        <button class="btn btn-primary" onclick="saveTask()" id="save-btn">추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Member Modal -->
+<div class="overlay" id="member-overlay" style="display:none" onclick="handleMemberOverlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>팀 멤버 관리</h3>
+      <button class="close-btn" onclick="closeMemberOverlay()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="member-list"></div>
+      <div class="add-member-row">
+        <input id="new-member-input" placeholder="새 멤버 이름" onkeydown="if(event.key==='Enter')addMember()"/>
+        <button class="btn btn-primary" onclick="addMember()">추가</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div></div>
+      <button class="btn btn-primary" onclick="closeMemberOverlay()">완료</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLS = ['대기','진행중','검토','완료'];
+const COL_DOTS = {'대기':'#94A3B8','진행중':'#3B82F6','검토':'#8B5CF6','완료':'#10B981'};
+const AVATAR_COLORS = [
+  ['#DBEAFE','#1E40AF'],['#D1FAE5','#065F46'],['#FEF3C7','#92400E'],
+  ['#FCE7F3','#9D174D'],['#EDE9FE','#4C1D95'],['#FEE2E2','#7F1D1D'],
+  ['#F0FDF4','#14532D'],['#FFF7ED','#7C2D12']
+];
+
+const STORE_KEY = 'tmb_tasks_v1';
+const MEMBER_KEY = 'tmb_members_v1';
+
+let tasks = [], members = [], editId = null, activeFilter = '';
+
+// ── Storage ──
+function loadData(){
+  try{
+    const t = localStorage.getItem(STORE_KEY);
+    const m = localStorage.getItem(MEMBER_KEY);
+    if(t) tasks = JSON.parse(t);
+    if(m) members = JSON.parse(m);
+  }catch(e){}
+  if(!members.length) members = ['김철수','이영희','박민준','최지우'];
+}
+function saveData(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(tasks));
+  localStorage.setItem(MEMBER_KEY, JSON.stringify(members));
+}
+
+// ── Helpers ──
+function initials(n){ return n ? n.slice(0,2) : '?'; }
+function avatarColor(name){
+  const i = members.indexOf(name);
+  return AVATAR_COLORS[(i >= 0 ? i : 0) % AVATAR_COLORS.length];
+}
+function isOverdue(due, status){
+  if(!due || status === '완료') return false;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return new Date(due) < today;
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// ── Render ──
+function render(){
+  renderSummary(); renderMembers(); renderBoard();
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+}
+
+function renderSummary(){
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.status==='완료').length;
+  const inprog = tasks.filter(t=>t.status==='진행중').length;
+  const over = tasks.filter(t=>isOverdue(t.due,t.status)).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('summary').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">전체 업무</div>
+      <div class="stat-val">${total}</div>
+      <div class="stat-sub">${members.length}명의 팀</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">진행중</div>
+      <div class="stat-val" style="color:#3B82F6">${inprog}</div>
+      <div class="stat-sub">현재 처리 중</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">완료</div>
+      <div class="stat-val" style="color:#10B981">${done}</div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">기한 초과</div>
+      <div class="stat-val" style="color:${over?'#DC2626':'var(--text)'}">${over}</div>
+      <div class="stat-sub">${over ? '즉시 확인 필요' : '기한 내 관리 중'}</div>
+    </div>
+  `;
+}
+
+function renderMembers(){
+  const grid = document.getElementById('members-grid');
+  grid.innerHTML = members.map(m=>{
+    const [bg,cl] = avatarColor(m);
+    const mt = tasks.filter(t=>t.member===m);
+    const done = mt.filter(t=>t.status==='완료').length;
+    const inprog = mt.filter(t=>t.status==='진행중').length;
+    const over = mt.filter(t=>isOverdue(t.due,t.status)).length;
+    const isActive = activeFilter === m;
+    return `<div class="member-card ${isActive?'active-filter':''}" onclick="toggleFilter('${m}')">
+      <div class="member-top">
+        <div class="avatar" style="background:${bg};color:${cl}">${initials(m)}</div>
+        <div class="member-info">
+          <div class="name">${m}</div>
+          <div class="tasks-count">총 ${mt.length}건</div>
+        </div>
+      </div>
+      <div class="member-stats">
+        ${inprog?`<span class="ms ms-prog">진행 ${inprog}</span>`:''}
+        ${done?`<span class="ms ms-done">완료 ${done}</span>`:''}
+        ${over?`<span class="ms ms-over">초과 ${over}</span>`:''}
+        ${!inprog&&!done&&!over?`<span class="ms" style="background:var(--surface2);color:var(--text3)">대기중</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBoard(){
+  const fp = document.getElementById('filter-priority').value;
+  let filtered = tasks.filter(t=>
+    (!activeFilter || t.member===activeFilter) &&
+    (!fp || t.priority===fp)
+  );
+  const hasFilter = activeFilter || fp;
+  document.getElementById('reset-btn').style.display = hasFilter ? 'inline-flex' : 'none';
+
+  document.getElementById('board').innerHTML = COLS.map(col=>{
+    const colTasks = filtered.filter(t=>t.status===col);
+    const cards = colTasks.length
+      ? colTasks.map(t=>{
+          const [bg,cl] = t.member ? avatarColor(t.member) : ['#F1F5F9','#64748B'];
+          const od = isOverdue(t.due, t.status);
+          const bc = t.priority==='높음'?'badge-high':t.priority==='낮음'?'badge-low':'badge-mid';
+          return `<div class="task-card ${od?'overdue-card':''} ${t.status==='완료'?'done-card':''}" onclick="openEditModal('${t.id}')">
+            <div class="task-title">${escHtml(t.title)}</div>
+            <div class="task-meta">
+              <span class="badge ${bc}">${t.priority}</span>
+              ${t.member?`<div class="task-assignee">
+                <div class="mini-avatar" style="background:${bg};color:${cl}">${initials(t.member)}</div>
+                <span class="assignee-name">${t.member}</span>
+              </div>`:'<span style="font-size:11px;color:var(--text3)">미배정</span>'}
+            </div>
+            ${t.due?`<div class="task-due ${od?'overdue':''}">📅 ${t.due}${od?' · 기한 초과':''}${(t.dueChangeCount||0)>0?`<span class="due-change-badge due-change-${Math.min(t.dueChangeCount,3)}">🔄 ${t.dueChangeCount}회 변경</span>`:''}</div>`:''}
+            ${t.memo?`<div class="task-memo">${escHtml(t.memo)}</div>`:''}
+          </div>`;
+        }).join('')
+      : `<div class="empty-col">업무 없음</div>`;
+    return `<div class="col">
+      <div class="col-header">
+        <div class="col-title-wrap">
+          <div class="col-dot" style="background:${COL_DOTS[col]}"></div>
+          <span class="col-title">${col}</span>
+        </div>
+        <span class="col-badge">${colTasks.length}</span>
+      </div>
+      ${cards}
+      <button class="add-col-btn" onclick="openAddModal('${col}')">+ 업무 추가</button>
+    </div>`;
+  }).join('');
+}
+
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Filter ──
+function toggleFilter(m){
+  activeFilter = activeFilter === m ? '' : m;
+  render();
+}
+function resetFilter(){
+  activeFilter = '';
+  document.getElementById('filter-priority').value = '';
+  render();
+}
+
+// ── Task Modal ──
+function openAddModal(defaultStatus){
+  editId = null;
+  document.getElementById('modal-title').textContent = '새 업무 추가';
+  document.getElementById('save-btn').textContent = '추가';
+  document.getElementById('delete-btn').style.display = 'none';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-memo').value = '';
+  document.getElementById('f-due').value = '';
+  document.getElementById('f-priority').value = '중간';
+  document.getElementById('f-status').value = defaultStatus || '대기';
+  populateMemberSelect('');
+  document.getElementById('overlay').style.display = 'flex';
+  setTimeout(()=>document.getElementById('f-title').focus(), 100);
+}
+function openEditModal(id){
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  editId = id;
+  document.getElementById('modal-title').textContent = '업무 수정';
+  document.getElementById('save-btn').textContent = '저장';
+  document.getElementById('delete-btn').style.display = 'inline-flex';
+  document.getElementById('f-title').value = t.title;
+  document.getElementById('f-memo').value = t.memo || '';
+  document.getElementById('f-due').value = t.due || '';
+  document.getElementById('f-priority').value = t.priority || '중간';
+  document.getElementById('f-status').value = t.status || '대기';
+  populateMemberSelect(t.member || '');
+
+  // 일정 변경 이력 표시
+  const cnt = t.dueChangeCount || 0;
+  const history = t.dueHistory || [];
+  const section = document.getElementById('due-change-section');
+  section.style.display = t.due ? 'block' : 'none';
+  document.getElementById('due-change-count').textContent = cnt;
+  document.getElementById('due-change-count').style.color =
+    cnt === 0 ? 'var(--text3)' : cnt === 1 ? '#B45309' : cnt === 2 ? '#991B1B' : '#7F1D1D';
+  const listEl = document.getElementById('due-history-list');
+  if(history.length){
+    listEl.innerHTML = history.slice().reverse().map(h=>
+      `<div class="due-history-item">
+        <span>${h.from} → ${h.to}</span>
+        <span style="color:var(--text3)">${h.changedAt}</span>
+      </div>`
+    ).join('');
+  } else {
+    listEl.innerHTML = '<div style="font-size:11px;color:var(--text3);padding:4px 0">변경 이력 없음</div>';
+  }
+
+  document.getElementById('overlay').style.display = 'flex';
+}
+function populateMemberSelect(sel){
+  document.getElementById('f-member').innerHTML =
+    '<option value="">미배정</option>' +
+    members.map(m=>`<option value="${m}" ${m===sel?'selected':''}>${m}</option>`).join('');
+}
+function saveTask(){
+  const title = document.getElementById('f-title').value.trim();
+  if(!title){ alert('업무명을 입력하세요'); return; }
+  const newDue = document.getElementById('f-due').value;
+  const data = {
+    title, member: document.getElementById('f-member').value,
+    priority: document.getElementById('f-priority').value,
+    due: newDue,
+    memo: document.getElementById('f-memo').value,
+    status: document.getElementById('f-status').value
+  };
+  if(editId){
+    const i = tasks.findIndex(x=>x.id===editId);
+    const prev = tasks[i];
+    // 마감일이 변경된 경우 카운트 및 이력 기록
+    if(prev.due && prev.due !== newDue && newDue){
+      const history = prev.dueHistory || [];
+      history.push({
+        from: prev.due,
+        to: newDue,
+        changedAt: new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})
+      });
+      data.dueChangeCount = (prev.dueChangeCount || 0) + 1;
+      data.dueHistory = history;
+    } else {
+      data.dueChangeCount = prev.dueChangeCount || 0;
+      data.dueHistory = prev.dueHistory || [];
+    }
+    tasks[i] = {...prev, ...data};
+    showToast('업무가 수정되었습니다');
+  } else {
+    tasks.push({id: Date.now().toString(), dueChangeCount:0, dueHistory:[], ...data});
+    showToast('업무가 추가되었습니다');
+  }
+  saveData(); closeOverlay(); render();
+}
+function deleteTask(){
+  if(!editId) return;
+  if(!confirm('이 업무를 삭제할까요?')) return;
+  tasks = tasks.filter(t=>t.id!==editId);
+  saveData(); closeOverlay(); render();
+  showToast('업무가 삭제되었습니다');
+}
+function closeOverlay(){ document.getElementById('overlay').style.display='none'; editId=null; }
+function handleOverlayClick(e){ if(e.target===document.getElementById('overlay')) closeOverlay(); }
+
+// ── Member Modal ──
+function openMemberModal(){
+  renderMemberList();
+  document.getElementById('member-overlay').style.display = 'flex';
+}
+function renderMemberList(){
+  document.getElementById('member-list').innerHTML = members.map((m,i)=>`
+    <div class="member-list-item">
+      <span>${m}</span>
+      <button class="btn btn-danger" style="padding:4px 10px;font-size:12px" onclick="removeMember(${i})">삭제</button>
+    </div>`).join('');
+}
+function addMember(){
+  const v = document.getElementById('new-member-input').value.trim();
+  if(!v){ alert('이름을 입력하세요'); return; }
+  if(members.includes(v)){ alert('이미 있는 멤버입니다'); return; }
+  members.push(v);
+  document.getElementById('new-member-input').value = '';
+  saveData(); renderMemberList(); render();
+}
+function removeMember(i){
+  const name = members[i];
+  if(!confirm(`'${name}'을(를) 삭제할까요? 해당 멤버의 업무는 미배정 상태가 됩니다.`)) return;
+  tasks = tasks.map(t=> t.member===name ? {...t,member:''} : t);
+  members.splice(i,1);
+  saveData(); renderMemberList(); render();
+}
+function closeMemberOverlay(){ document.getElementById('member-overlay').style.display='none'; render(); }
+function handleMemberOverlayClick(e){ if(e.target===document.getElementById('member-overlay')) closeMemberOverlay(); }
+
+// ── Init ──
+loadData(); render();
+</script>
+</body>
+</html>
